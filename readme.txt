@@ -4,7 +4,7 @@ Tags: session management, concurrent login, auto logout, force logout, account s
 Donate link: https://paypal.me/JoelCJ
 Requires at least: 6.5
 Tested up to: 7.1
-Stable tag: 3.4.1
+Stable tag: 3.4.2
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -219,6 +219,10 @@ Yes. `wp loggedin sessions` lists, counts and ends a user's sessions, and `wp lo
 
 == Changelog ==
 
+= 3.4.2 =
+* New: Under Logout Oldest or Logout All, the person who just signed in is told that their login signed out their other devices, in wp-admin or as a WooCommerce notice. On for new installs; turn it on under Lockout & recovery on an updated site. Thanks to navidabdi and sun for the original pull request.
+* Dev: New `loggedin_displacing_notice` action and `loggedin_displacing_message` filter.
+
 = 3.4.1 =
 * Fix: The login screen no longer shows a critical error when another plugin's login message filter returns nothing.
 * Fix: A device signed out by a newer login no longer gets a critical error on its next page on WordPress 6.5, or on sites that set `COOKIE_DOMAIN` to false.
@@ -316,6 +320,9 @@ Yes. `wp loggedin sessions` lists, counts and ends a user's sessions, and `wp lo
 For the full release history, see the [changelog](https://docs.foxelabs.com/software/loggedin/changelog).
 
 == Upgrade Notice ==
+
+= 3.4.2 =
+Optionally tells someone who just signed in that their login signed out their other devices. Turn it on under Lockout & recovery.
 
 = 3.4.1 =
 Fixes critical errors on the login screen and other pages when another plugin passes Loggedin something unexpected. Recommended for everyone on 3.4.0.
