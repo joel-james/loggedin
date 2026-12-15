@@ -29,6 +29,97 @@ import {
 import useAddons from '../hooks/use-addons';
 
 /**
+ * Footer for a free add-on from WordPress.org: no license, and the
+ * action comes from REST, worked out for the current user.
+ *
+ * @param {Object}   addon    Catalogue row from REST.
+ * @param {Function} navigate Switches to a page of this screen.
+ * @param {Function} hrefFor  Address of a page of this screen.
+ * @return {{ status: Object, action: ?Element }} Footer parts.
+ */
+function wporgFooterFor( addon, navigate, hrefFor ) {
+	switch ( addon.action ) {
+		case 'open':
+			return {
+				status: { tone: 'on', text: __( 'Active', 'loggedin' ) },
+				action: (
+					<Button
+						variant="tertiary"
+						size="compact"
+						href={ hrefFor( addon.page ) }
+						onClick={ ( event ) => {
+							event.preventDefault();
+							navigate( addon.page );
+						} }
+					>
+						{ __( 'Open', 'loggedin' ) }
+					</Button>
+				),
+			};
+
+		case 'activate':
+			return {
+				status: {
+					tone: 'warning',
+					text: __( 'Installed · not active', 'loggedin' ),
+				},
+				action: (
+					<Button
+						variant="primary"
+						size="compact"
+						href={ addon.action_url }
+					>
+						{ __( 'Activate', 'loggedin' ) }
+					</Button>
+				),
+			};
+
+		case 'install':
+			return {
+				status: {
+					tone: 'off',
+					text: __( 'Free · not installed', 'loggedin' ),
+				},
+				action: (
+					<Button
+						variant="secondary"
+						size="compact"
+						href={ addon.action_url }
+						icon={ <Icon name="download" size={ 16 } /> }
+					>
+						{ __( 'Install', 'loggedin' ) }
+					</Button>
+				),
+			};
+
+		case 'get':
+			return {
+				status: {
+					tone: 'off',
+					text: __( 'Free · not installed', 'loggedin' ),
+				},
+				action: (
+					<StoreButton
+						href={ addon.action_url }
+						icon="download"
+						variant="secondary"
+					>
+						{ __( 'Get add-on', 'loggedin' ) }
+					</StoreButton>
+				),
+			};
+
+		default:
+			return {
+				status: {
+					tone: 'warning',
+					text: __( 'Installed · not active', 'loggedin' ),
+				},
+			};
+	}
+}
+
+/**
  * What an add-on's footer says, and the one action it offers.
  *
  * @param {Object}   addon    Catalogue row from REST.
@@ -205,9 +296,12 @@ function LicenseModal( { addon, onActivate, onDeactivate, onClose } ) {
 /**
  * The Add-ons page.
  *
+ * @param {Object}   props          Page props.
+ * @param {Function} props.navigate Switches to another page.
+ * @param {Function} props.hrefFor  Address of a page.
  * @return {Element} Page content.
  */
-export function AddonsPage() {
+export function AddonsPage( { navigate, hrefFor } ) {
 	const {
 		items,
 		isLoading,
@@ -265,9 +359,12 @@ export function AddonsPage() {
 			{ ! isLoading && items.length > 0 && (
 				<div className="loggedin-addons">
 					{ items.map( ( item ) => {
-						const { status, action } = footerFor( item, () =>
-							setManaging( item.id )
-						);
+						const { status, action } =
+							item.source === 'wordpress.org'
+								? wporgFooterFor( item, navigate, hrefFor )
+								: footerFor( item, () =>
+										setManaging( item.id )
+								  );
 
 						return (
 							<AddonCard

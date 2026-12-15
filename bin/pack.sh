@@ -31,6 +31,7 @@ INCLUDES=(
 	"src"
 	"languages"
 	"build"
+	"assets/images"
 	"vendor"
 )
 
@@ -137,7 +138,9 @@ mkdir -p "$plugin_stage"
 
 for item in "${INCLUDES[@]}"; do
 	if [[ -e "$ROOT/$item" ]]; then
-		cp -R "$ROOT/$item" "$plugin_stage/"
+		# Keep nested items at their path, e.g. assets/images.
+		mkdir -p "$plugin_stage/$(dirname "$item")"
+		cp -R "$ROOT/$item" "$plugin_stage/$(dirname "$item")/"
 	else
 		printf 'WARNING: %s not found, skipping\n' "$item" >&2
 	fi
