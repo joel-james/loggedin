@@ -132,9 +132,10 @@ final class AddonsEndpoint extends Endpoint {
 	 * GET /addons — shaped catalogue.
 	 *
 	 * Uses the SDK's day-long cache. Response body shape is
-	 * `{ items: [...] }`.
+	 * `{ items: [...], premium_loaded: bool }`.
 	 *
 	 * @since 3.0.0
+	 * @since 3.4.4 Adds `premium_loaded`.
 	 *
 	 * @param WP_REST_Request $request Unused.
 	 *
@@ -143,10 +144,7 @@ final class AddonsEndpoint extends Endpoint {
 	public function list_items( WP_REST_Request $request ): WP_REST_Response {
 		unset( $request );
 
-		return new WP_REST_Response(
-			array( 'items' => $this->catalog->items( false ) ),
-			200
-		);
+		return $this->list_response( false );
 	}
 
 	/**
@@ -157,6 +155,7 @@ final class AddonsEndpoint extends Endpoint {
 	 * the rate-limit window expires.
 	 *
 	 * @since 3.0.0
+	 * @since 3.4.4 Adds `premium_loaded`.
 	 *
 	 * @param WP_REST_Request $request Unused.
 	 *
@@ -165,8 +164,30 @@ final class AddonsEndpoint extends Endpoint {
 	public function refresh( WP_REST_Request $request ): WP_REST_Response {
 		unset( $request );
 
+		return $this->list_response( true );
+	}
+
+	/**
+	 * The catalogue, and whether Freemius answered.
+	 *
+	 * `premium_loaded` is false when the paid add-ons couldn't be
+	 * fetched, so the screen can say so while still listing the free
+	 * WordPress.org add-ons.
+	 *
+	 * @since 3.4.4
+	 *
+	 * @param bool $force Force a Freemius API refresh.
+	 *
+	 * @return WP_REST_Response
+	 */
+	private function list_response( bool $force ): WP_REST_Response {
+		$items = $this->catalog->items( $force );
+
 		return new WP_REST_Response(
-			array( 'items' => $this->catalog->items( true ) ),
+			array(
+				'items'          => $items,
+				'premium_loaded' => $this->catalog->premium_loaded(),
+			),
 			200
 		);
 	}

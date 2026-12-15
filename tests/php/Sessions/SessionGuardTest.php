@@ -222,6 +222,53 @@ class SessionGuardTest extends WP_UnitTestCase {
 		$this->assertSame( $user, $result );
 	}
 
+	/**
+	 * @dataProvider filtered_limits
+	 *
+	 * @param mixed $filtered Value a `loggedin_session_limit` callback returns.
+	 * @param int   $expected Limit that applies, with a global limit of 2.
+	 */
+	public function test_the_session_limit_ignores_values_that_are_not_numbers( $filtered, int $expected ): void {
+		$this->set_settings( 2, 'block' );
+
+		add_filter(
+			'loggedin_session_limit',
+			static function () use ( $filtered ) {
+				return $filtered;
+			}
+		);
+
+		$guard  = Plugin::instance()->session_guard();
+		$method = new \ReflectionMethod( $guard, 'session_limit' );
+
+		// Needed before PHP 8.1; deprecated from 8.5.
+		if ( PHP_VERSION_ID < 80100 ) {
+			$method->setAccessible( true );
+		}
+
+		$this->assertSame( $expected, $method->invoke( $guard, $this->user_id ) );
+	}
+
+	/**
+	 * Filtered values and the limit each one gives.
+	 *
+	 * @return array<string, array{0: mixed, 1: int}>
+	 */
+	public function filtered_limits(): array {
+		return array(
+			'nothing returned' => array( null, 2 ),
+			'text'             => array( 'abc', 2 ),
+			'empty string'     => array( '', 2 ),
+			'array'            => array( array( 7 ), 2 ),
+			'object'           => array( new \stdClass(), 2 ),
+			'false'            => array( false, 2 ),
+			'numeric string'   => array( '5', 5 ),
+			'float'            => array( 3.9, 3 ),
+			'negative'         => array( -3, 1 ),
+			'zero'             => array( 0, 1 ),
+		);
+	}
+
 	public function test_reached_limit_runs_after_the_session_limit(): void {
 		$this->set_settings( 5, 'block' );
 

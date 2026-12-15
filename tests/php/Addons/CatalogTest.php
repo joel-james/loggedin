@@ -21,6 +21,11 @@ class CatalogTest extends WP_UnitTestCase {
 
 	public function tear_down(): void {
 		remove_all_filters( 'pre_option_active_plugins' );
+		remove_all_filters( 'loggedin_addons_catalog' );
+
+		// A REST request builds the server once, and the settings route
+		// caches its schema there; later tests need a fresh one.
+		$GLOBALS['wp_rest_server'] = null;
 
 		$path = WP_PLUGIN_DIR . '/' . self::FILE;
 
@@ -135,5 +140,59 @@ class CatalogTest extends WP_UnitTestCase {
 
 	public function test_a_license_lookup_never_matches_a_wordpress_org_add_on(): void {
 		$this->assertSame( array(), Plugin::instance()->catalog()->find( 0 ) );
+	}
+
+	public function test_find_matches_a_numeric_id_given_as_a_string(): void {
+		add_filter(
+			'loggedin_addons_catalog',
+			static function ( $items ) {
+				$items[] = array(
+					'id'    => '999001',
+					'title' => 'White label',
+				);
+				$items[] = array( 'title' => 'No id' );
+
+				return $items;
+			}
+		);
+
+		$this->assertSame( 'White label', Plugin::instance()->catalog()->find( 999001 )['title'] ?? '' );
+	}
+
+	public function test_find_never_matches_a_slug_id(): void {
+		$this->assertSame( array(), Plugin::instance()->catalog()->find( 0 ) );
+	}
+
+	public function test_free_add_ons_are_listed_when_freemius_cant_be_reached(): void {
+		// No cached list and no answer: a new site that is offline.
+		delete_transient( 'foxelabs_freemius_' . Plugin::FREEMIUS_ID . '_addons' );
+		add_filter( 'pre_http_request', array( $this, 'block_http' ) );
+
+		$catalog = Plugin::instance()->catalog();
+		$items   = $catalog->items( true );
+
+		remove_filter( 'pre_http_request', array( $this, 'block_http' ) );
+
+		$this->assertFalse( $catalog->premium_loaded() );
+		$this->assertSame( array( 'login-history' ), array_column( $items, 'id' ) );
+	}
+
+	/**
+	 * Stand in for a site that can't reach the licensing backend.
+	 *
+	 * @return \WP_Error
+	 */
+	public function block_http(): \WP_Error {
+		return new \WP_Error( 'http_request_failed', 'Blocked in tests.' );
+	}
+
+	public function test_the_list_route_says_whether_the_paid_add_ons_loaded(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		$data    = rest_do_request( new \WP_REST_Request( 'GET', '/loggedin/v1/addons' ) )->get_data();
+		$premium = array_filter( $data['items'], static fn( $item ) => 'freemius' === ( $item['source'] ?? '' ) );
+
+		$this->assertArrayHasKey( 'premium_loaded', $data );
+		$this->assertSame( ! empty( $premium ), $data['premium_loaded'] );
 	}
 }

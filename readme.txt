@@ -4,7 +4,7 @@ Tags: session management, concurrent login, auto logout, force logout, account s
 Donate link: https://paypal.me/JoelCJ
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 3.4.3
+Stable tag: 3.4.4
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -225,6 +225,11 @@ Yes. `wp loggedin sessions` lists, counts and ends a user's sessions, and `wp lo
 
 == Changelog ==
 
+= 3.4.4 =
+* Fix: A `loggedin_session_limit` callback that returns nothing, or anything else that isn't a number, no longer limits every user to one session. The value is ignored and the limit before it applies.
+* Fix: The Add-ons page says when the paid add-ons couldn't be loaded, instead of showing only Login History.
+* Fix: The license routes find an add-on row added through `loggedin_addons_catalog` with its id as a string again.
+
 = 3.4.3 =
 * New: The Add-ons page lists Login History, the free WordPress.org add-on, with buttons to install, activate or open it.
 * Dev: New filter `loggedin_session_limit` changes how many sessions a user may have, before `loggedin_reached_limit` runs.
@@ -331,6 +336,9 @@ Yes. `wp loggedin sessions` lists, counts and ends a user's sessions, and `wp lo
 For the full release history, see the [changelog](https://docs.foxelabs.com/software/loggedin/changelog).
 
 == Upgrade Notice ==
+
+= 3.4.4 =
+Fixes a site-wide limit of one session when a custom `loggedin_session_limit` snippet returns nothing, and says on the Add-ons page when the paid add-ons couldn't be loaded.
 
 = 3.4.3 =
 Lists Login History, the free add-on, on the Add-ons page, and adds a filter that upcoming add-on releases need.
