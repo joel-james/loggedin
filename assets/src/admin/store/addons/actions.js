@@ -28,9 +28,14 @@ const BASE = '/loggedin/v1/addons';
 /**
  * Replace the cached catalogue with the given array.
  *
- * @param {Array} items Catalogue rows.
+ * @param {Array}   items         Catalogue rows.
+ * @param {boolean} premiumLoaded Whether the paid add-ons loaded.
  */
-export const setItems = ( items ) => ( { type: 'SET_ITEMS', items } );
+export const setItems = ( items, premiumLoaded = true ) => ( {
+	type: 'SET_ITEMS',
+	items,
+	premiumLoaded,
+} );
 
 /**
  * Patch a single catalogue row in place. Used after license actions
@@ -67,7 +72,10 @@ export function* refresh() {
 			request: { path: `${ BASE }/refresh`, method: 'POST' },
 		};
 
-		yield setItems( Array.isArray( data?.items ) ? data.items : [] );
+		yield setItems(
+			Array.isArray( data?.items ) ? data.items : [],
+			data?.premium_loaded !== false
+		);
 
 		dispatch( noticesStore ).createSuccessNotice(
 			__( 'Add-ons list refreshed.', 'loggedin' ),

@@ -19,6 +19,7 @@
  */
 const DEFAULT_STATE = {
 	items: [],
+	premiumLoaded: true,
 	isRefreshing: false,
 };
 
@@ -32,7 +33,11 @@ const DEFAULT_STATE = {
 const reducer = ( state = DEFAULT_STATE, action ) => {
 	switch ( action.type ) {
 		case 'SET_ITEMS':
-			return { ...state, items: action.items };
+			return {
+				...state,
+				items: action.items,
+				premiumLoaded: action.premiumLoaded !== false,
+			};
 
 		case 'REPLACE_ITEM':
 			return {

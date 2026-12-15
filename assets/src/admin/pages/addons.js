@@ -306,6 +306,7 @@ export function AddonsPage( { navigate, hrefFor } ) {
 		items,
 		isLoading,
 		isRefreshing,
+		premiumLoaded,
 		refresh,
 		activateLicense,
 		deactivateLicense,
@@ -352,6 +353,17 @@ export function AddonsPage( { navigate, hrefFor } ) {
 				>
 					{ __(
 						'The list could not be loaded. Refresh it, or try again later.',
+						'loggedin'
+					) }
+				</Notice>
+			) }
+			{ ! isLoading && items.length > 0 && ! premiumLoaded && (
+				<Notice
+					tone="warning"
+					title={ __( 'Paid add-ons not loaded', 'loggedin' ) }
+				>
+					{ __(
+						'The paid add-ons could not be loaded. Refresh the list, or try again later.',
 						'loggedin'
 					) }
 				</Notice>

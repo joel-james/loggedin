@@ -7,6 +7,7 @@
  *     items,                // Array<Addon>
  *     isLoading,            // initial fetch in flight
  *     isRefreshing,         // user-triggered refresh in flight
+ *     premiumLoaded,        // the paid add-ons came back from Freemius
  *     refresh,              // () => void
  *     activateLicense,      // (id, key) => Promise<{success, error?}>
  *     deactivateLicense,    // (id)     => Promise<{success, error?}>
@@ -25,19 +26,23 @@ import { STORE_KEY } from '../store/addons';
  *
  * Reading `items` the first time starts the catalogue fetch.
  *
- * @return {{ items: Array, isLoading: boolean, isRefreshing: boolean, refresh: Function, activateLicense: Function, deactivateLicense: Function }}
+ * @return {{ items: Array, isLoading: boolean, isRefreshing: boolean, premiumLoaded: boolean, refresh: Function, activateLicense: Function, deactivateLicense: Function }}
  *     Catalogue, loading flags and store actions.
  */
 const useAddons = () => {
-	const { items, isLoading, isRefreshing } = useSelect( ( select ) => {
-		const store = select( STORE_KEY );
+	const { items, isLoading, isRefreshing, premiumLoaded } = useSelect(
+		( select ) => {
+			const store = select( STORE_KEY );
 
-		return {
-			items: store.getItems(),
-			isLoading: ! store.hasFinishedResolution( 'getItems', [] ),
-			isRefreshing: store.isRefreshing(),
-		};
-	}, [] );
+			return {
+				items: store.getItems(),
+				isLoading: ! store.hasFinishedResolution( 'getItems', [] ),
+				isRefreshing: store.isRefreshing(),
+				premiumLoaded: store.isPremiumLoaded(),
+			};
+		},
+		[]
+	);
 
 	const { refresh, activateLicense, deactivateLicense } =
 		useDispatch( STORE_KEY );
@@ -46,6 +51,7 @@ const useAddons = () => {
 		items,
 		isLoading,
 		isRefreshing,
+		premiumLoaded,
 		refresh,
 		activateLicense,
 		deactivateLicense,

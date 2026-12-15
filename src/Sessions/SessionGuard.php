@@ -523,13 +523,14 @@ final class SessionGuard {
 	 * to core, so the most specific one wins by priority.
 	 *
 	 * @since 3.4.3
+	 * @since 3.4.4 Ignores a filtered value that isn't a number.
 	 *
 	 * @param int $user_id User id.
 	 *
 	 * @return int At least 1.
 	 */
 	protected function session_limit( int $user_id ): int {
-		$limit = (int) $this->settings->get( 'maximum', 1 );
+		$limit = max( 1, (int) $this->settings->get( 'maximum', 1 ) );
 
 		/**
 		 * Filter how many sessions a user may have at once.
@@ -540,12 +541,19 @@ final class SessionGuard {
 		 * User 30. Bypassed users never reach this filter.
 		 *
 		 * @since 3.4.3
+		 * @since 3.4.4 A value that isn't a number is ignored.
 		 *
 		 * @param int $limit   Sessions allowed. Defaults to the global
 		 *                     limit from the settings.
 		 * @param int $user_id User id being checked.
 		 */
-		$limit = (int) apply_filters( 'loggedin_session_limit', $limit, $user_id );
+		$filtered = apply_filters( 'loggedin_session_limit', $limit, $user_id );
+
+		// A callback that forgot to return would otherwise cap everyone
+		// at 1 session; keep the global limit instead.
+		if ( is_numeric( $filtered ) ) {
+			$limit = (int) $filtered;
+		}
 
 		// A limit below 1 would lock the user out of every login.
 		return max( 1, $limit );
