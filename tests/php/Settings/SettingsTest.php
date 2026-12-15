@@ -267,7 +267,9 @@ class SettingsTest extends WP_UnitTestCase {
 			array( 'message' => ' Too many devices. <a href="https://example.org/help">Help</a><script>x()</script> ' )
 		);
 
-		$this->assertSame( 'Too many devices. <a href="https://example.org/help">Help</a>x()', $out['message'] );
+		// WordPress 7.2 drops the script's text too; earlier versions keep it.
+		$this->assertStringStartsWith( 'Too many devices. <a href="https://example.org/help">Help</a>', $out['message'] );
+		$this->assertStringNotContainsString( '<script', $out['message'] );
 	}
 
 	public function test_the_redirect_must_be_a_web_address(): void {
