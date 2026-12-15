@@ -27,7 +27,7 @@ defined( 'WPINC' ) || die;
  * on WordPress.org.
  *
  * @since 3.0.0
- * @since 3.5.0 Lists the free WordPress.org add-ons too.
+ * @since 3.4.3 Lists the free WordPress.org add-ons too.
  */
 final class Catalog {
 
@@ -37,7 +37,7 @@ final class Catalog {
 	 * Keyed by the catalogue ID, a slug, so it never clashes with a
 	 * Freemius ID and never reaches the license routes.
 	 *
-	 * @since 3.5.0
+	 * @since 3.4.3
 	 *
 	 * @var array<string, array{title: string, slug: string, file: string, page: string, homepage: string}>
 	 */
@@ -93,7 +93,7 @@ final class Catalog {
 	 * Uses the SDK's day-long cache unless `$force` is set.
 	 *
 	 * @since 3.0.0
-	 * @since 3.5.0 Adds `source`, and the free WordPress.org add-ons.
+	 * @since 3.4.3 Adds `source`, and the free WordPress.org add-ons.
 	 *
 	 * @param bool $force Force a Freemius API refresh.
 	 *
@@ -181,7 +181,7 @@ final class Catalog {
 	 *                  page on foxelabs.com.
 	 *   - ``         — installed, and the user can't activate it.
 	 *
-	 * @since 3.5.0
+	 * @since 3.4.3
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */

@@ -4,7 +4,7 @@ Tags: session management, concurrent login, auto logout, force logout, account s
 Donate link: https://paypal.me/JoelCJ
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 3.4.2
+Stable tag: 3.4.3
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -219,7 +219,7 @@ Yes. `wp loggedin sessions` lists, counts and ends a user's sessions, and `wp lo
 
 == Changelog ==
 
-= 3.5.0 =
+= 3.4.3 =
 * New: The Add-ons page lists Login History, the free WordPress.org add-on, with buttons to install, activate or open it.
 * Dev: New filter `loggedin_session_limit` changes how many sessions a user may have, before `loggedin_reached_limit` runs.
 * Fix: Sign out on password change no longer fires `loggedin_password_signout` and `loggedin_destroy_all_sessions` when there was no other session to end, such as when a user is created.
@@ -325,6 +325,9 @@ Yes. `wp loggedin sessions` lists, counts and ends a user's sessions, and `wp lo
 For the full release history, see the [changelog](https://docs.foxelabs.com/software/loggedin/changelog).
 
 == Upgrade Notice ==
+
+= 3.4.3 =
+Lists Login History, the free add-on, on the Add-ons page, and adds a filter that upcoming add-on releases need.
 
 = 3.4.2 =
 Optionally tells someone who just signed in that their login signed out their other devices. Turn it on under Lockout & recovery.

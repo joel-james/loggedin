@@ -479,7 +479,7 @@ final class SessionGuard {
 	 *
 	 * @since 3.0.0
 	 * @since 3.4.0 Added the `$count` parameter.
-	 * @since 3.5.0 Compares against the `loggedin_session_limit` filter.
+	 * @since 3.4.3 Compares against the `loggedin_session_limit` filter.
 	 *
 	 * @param int      $user_id User id.
 	 * @param int|null $count   Sessions that count against the limit.
@@ -522,7 +522,7 @@ final class SessionGuard {
 	 * level, per user) change the number here and leave the comparison
 	 * to core, so the most specific one wins by priority.
 	 *
-	 * @since 3.5.0
+	 * @since 3.4.3
 	 *
 	 * @param int $user_id User id.
 	 *
@@ -539,7 +539,7 @@ final class SessionGuard {
 		 * specific: Limit Per Role 10, Membership Limits 20, Limit Per
 		 * User 30. Bypassed users never reach this filter.
 		 *
-		 * @since 3.5.0
+		 * @since 3.4.3
 		 *
 		 * @param int $limit   Sessions allowed. Defaults to the global
 		 *                     limit from the settings.

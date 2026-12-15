@@ -128,7 +128,7 @@ final class PasswordSignout implements Module {
 	 * device they are signed in on.
 	 *
 	 * @since 3.4.0
-	 * @since 3.5.0 Returns early when no other session would end.
+	 * @since 3.4.3 Returns early when no other session would end.
 	 *
 	 * @param int $user_id User id.
 	 *
@@ -149,7 +149,7 @@ final class PasswordSignout implements Module {
 		 * Fires after a password change ended the user's other sessions.
 		 *
 		 * @since 3.4.0
-		 * @since 3.5.0 Fires only when at least one session ended.
+		 * @since 3.4.3 Fires only when at least one session ended.
 		 *
 		 * @param int $user_id User whose password changed.
 		 */
@@ -164,7 +164,7 @@ final class PasswordSignout implements Module {
 	 * own. Reads through `WP_Session_Tokens`, so it works with any
 	 * storage backend.
 	 *
-	 * @since 3.5.0
+	 * @since 3.4.3
 	 *
 	 * @param int $user_id User id.
 	 *
