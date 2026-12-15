@@ -23,11 +23,33 @@ namespace FoxeLabs\Loggedin\Addons;
 defined( 'WPINC' ) || die;
 
 /**
- * Catalogue of available add-ons, from the Freemius API.
+ * Catalogue of available add-ons: the Freemius API's, then the free ones
+ * on WordPress.org.
  *
  * @since 3.0.0
+ * @since 3.5.0 Lists the free WordPress.org add-ons too.
  */
 final class Catalog {
+
+	/**
+	 * Free add-ons hosted on WordPress.org, which Freemius doesn't list.
+	 *
+	 * Keyed by the catalogue ID, a slug, so it never clashes with a
+	 * Freemius ID and never reaches the license routes.
+	 *
+	 * @since 3.5.0
+	 *
+	 * @var array<string, array{title: string, slug: string, file: string, page: string, homepage: string}>
+	 */
+	private const WPORG_ADDONS = array(
+		'login-history' => array(
+			'title'    => 'Login History',
+			'slug'     => 'loggedin-login-history',
+			'file'     => 'loggedin-login-history/loggedin-login-history.php',
+			'page'     => 'login-history',
+			'homepage' => 'https://foxelabs.com/software/plugins/loggedin/login-history/',
+		),
+	);
 
 	/**
 	 * Add-ons registry.
@@ -63,15 +85,19 @@ final class Catalog {
 	 *                           currently activated on Freemius.
 	 *   - `license_key`       — raw key value, so the input can
 	 *                           pre-fill and go read-only when active.
+	 *   - `source`            — `freemius` or `wordpress.org`.
+	 *
+	 * Free WordPress.org add-ons follow, from {@see Catalog::wporg_items()},
+	 * whether or not Freemius answered.
 	 *
 	 * Uses the SDK's day-long cache unless `$force` is set.
 	 *
 	 * @since 3.0.0
+	 * @since 3.5.0 Adds `source`, and the free WordPress.org add-ons.
 	 *
 	 * @param bool $force Force a Freemius API refresh.
 	 *
-	 * @return array<int, array<string, mixed>> Empty array when the SDK isn't ready
-	 *                           or returns nothing.
+	 * @return array<int, array<string, mixed>>
 	 */
 	public function items( bool $force = false ): array {
 		$addons     = $this->addons;
@@ -98,8 +124,11 @@ final class Catalog {
 				'license_key'       => (string) ( $license['key'] ?? '' ),
 				'banner'            => (string) ( $addon['info']['card_banner_url'] ?? '' ),
 				'banner_large'      => (string) ( $addon['info']['banner_url'] ?? '' ),
+				'source'            => 'freemius',
 			);
 		}
+
+		$items = array_merge( $items, $this->wporg_items() );
 
 		/**
 		 * Filter the shaped addon catalogue before it goes over REST.
@@ -130,12 +159,102 @@ final class Catalog {
 	 */
 	public function find( int $id ): array {
 		foreach ( $this->items( false ) as $addon ) {
-			if ( (int) $addon['id'] === $id ) {
+			if ( is_int( $addon['id'] ) && $addon['id'] === $id ) {
 				return $addon;
 			}
 		}
 
 		return array();
+	}
+
+	/**
+	 * The free WordPress.org add-ons, in the catalogue's shape.
+	 *
+	 * Their state is read on this site, with no remote call. `action` is
+	 * what the card offers the current user:
+	 *
+	 *   - `open`     — active: `page` is its page on the Loggedin screen.
+	 *   - `activate` — installed but not active: `action_url` activates it.
+	 *   - `install`  — not installed: `action_url` installs it from
+	 *                  WordPress.org, then offers to activate it.
+	 *   - `get`      — the user can't do either: `action_url` is its
+	 *                  page on foxelabs.com.
+	 *   - ``         — installed, and the user can't activate it.
+	 *
+	 * @since 3.5.0
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function wporg_items(): array {
+		if ( ! function_exists( 'is_plugin_active' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		$descriptions = array(
+			'login-history' => __( 'Keep a log of every sign-in, sign-out and forced logout, with the device, IP address and why each session ended. Free on WordPress.org.', 'loggedin' ),
+		);
+
+		$items = array();
+
+		foreach ( self::WPORG_ADDONS as $id => $addon ) {
+			// The active list can name a plugin whose files were deleted.
+			$installed = file_exists( WP_PLUGIN_DIR . '/' . $addon['file'] );
+			$active    = $installed && is_plugin_active( $addon['file'] );
+
+			if ( $active ) {
+				$action     = 'open';
+				$action_url = '';
+			} elseif ( $installed ) {
+				$action     = current_user_can( 'activate_plugin', $addon['file'] ) ? 'activate' : '';
+				$action_url = 'activate' === $action
+					// Not wp_nonce_url(): it escapes `&` for HTML, and this goes over REST.
+					? add_query_arg(
+						array(
+							'action'   => 'activate',
+							'plugin'   => rawurlencode( $addon['file'] ),
+							'_wpnonce' => wp_create_nonce( 'activate-plugin_' . $addon['file'] ),
+						),
+						self_admin_url( 'plugins.php' )
+					)
+					: '';
+			} elseif ( current_user_can( 'install_plugins' ) ) {
+				$action = 'install';
+				// Installs this exact plugin; a search ranks others above a new one.
+				$action_url = add_query_arg(
+					array(
+						'action'   => 'install-plugin',
+						'plugin'   => $addon['slug'],
+						'_wpnonce' => wp_create_nonce( 'install-plugin_' . $addon['slug'] ),
+					),
+					self_admin_url( 'update.php' )
+				);
+			} else {
+				$action     = 'get';
+				$action_url = $addon['homepage'];
+			}
+
+			$items[] = array(
+				'id'                => $id,
+				'title'             => $addon['title'],
+				'icon'              => 'https://ps.w.org/' . $addon['slug'] . '/assets/icon-256x256.png',
+				'link'              => $addon['homepage'],
+				'description'       => $descriptions[ $id ] ?? '',
+				'homepage'          => $addon['homepage'],
+				'is_premium'        => false,
+				'is_active'         => $active,
+				'is_license_active' => false,
+				'license_key'       => '',
+				'banner'            => '',
+				'banner_large'      => '',
+				'source'            => 'wordpress.org',
+				'is_installed'      => $installed,
+				'action'            => $action,
+				'action_url'        => $action_url,
+				'page'              => $addon['page'],
+			);
+		}
+
+		return $items;
 	}
 
 	/**
