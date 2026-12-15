@@ -20,6 +20,8 @@ declare( strict_types = 1 );
 
 namespace FoxeLabs\Loggedin\Addons;
 
+use FoxeLabs\Loggedin\Plugin;
+
 defined( 'WPINC' ) || die;
 
 /**
@@ -35,11 +37,13 @@ final class Catalog {
 	 * Free add-ons hosted on WordPress.org, which Freemius doesn't list.
 	 *
 	 * Keyed by the catalogue ID, a slug, so it never clashes with a
-	 * Freemius ID and never reaches the license routes.
+	 * Freemius ID and never reaches the license routes. The icon ships
+	 * with the plugin: WordPress.org guidelines don't allow loading
+	 * images from another server.
 	 *
 	 * @since 3.4.3
 	 *
-	 * @var array<string, array{title: string, slug: string, file: string, page: string, homepage: string}>
+	 * @var array<string, array{title: string, slug: string, file: string, page: string, homepage: string, icon: string}>
 	 */
 	private const WPORG_ADDONS = array(
 		'login-history' => array(
@@ -48,6 +52,7 @@ final class Catalog {
 			'file'     => 'loggedin-login-history/loggedin-login-history.php',
 			'page'     => 'login-history',
 			'homepage' => 'https://foxelabs.com/software/plugins/loggedin/login-history/',
+			'icon'     => 'assets/images/addons/login-history.png',
 		),
 	);
 
@@ -236,7 +241,7 @@ final class Catalog {
 			$items[] = array(
 				'id'                => $id,
 				'title'             => $addon['title'],
-				'icon'              => 'https://ps.w.org/' . $addon['slug'] . '/assets/icon-256x256.png',
+				'icon'              => Plugin::url() . $addon['icon'],
 				'link'              => $addon['homepage'],
 				'description'       => $descriptions[ $id ] ?? '',
 				'homepage'          => $addon['homepage'],

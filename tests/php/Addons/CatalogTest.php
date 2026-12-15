@@ -63,6 +63,13 @@ class CatalogTest extends WP_UnitTestCase {
 		$this->assertStringContainsString( '_wpnonce=', $item['action_url'] );
 	}
 
+	public function test_the_icon_ships_with_the_plugin(): void {
+		$item = $this->login_history();
+
+		$this->assertStringStartsWith( Plugin::url(), $item['icon'] );
+		$this->assertFileExists( Plugin::dir() . substr( $item['icon'], strlen( Plugin::url() ) ) );
+	}
+
 	public function test_someone_who_cant_install_plugins_gets_the_add_on_page(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
 
