@@ -3,7 +3,7 @@ Contributors: joelcj91,foxelabs
 Tags: session management, concurrent login, auto logout, force logout, account sharing
 Donate link: https://paypal.me/JoelCJ
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Stable tag: 3.4.2
 Requires PHP: 7.4
 License: GPLv2 or later
