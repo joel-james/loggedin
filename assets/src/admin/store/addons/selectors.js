@@ -17,6 +17,18 @@ export function getItems( state ) {
 }
 
 /**
+ * Did the last fetch get the paid add-ons from the licensing backend?
+ *
+ * The free WordPress.org add-ons are listed either way.
+ *
+ * @param {Object} state Store state.
+ * @return {boolean} Whether the paid add-ons loaded.
+ */
+export function isPremiumLoaded( state ) {
+	return state.premiumLoaded;
+}
+
+/**
  * Is a user-triggered refresh currently in flight?
  *
  * @param {Object} state Store state.

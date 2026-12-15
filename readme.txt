@@ -225,6 +225,11 @@ Yes. `wp loggedin sessions` lists, counts and ends a user's sessions, and `wp lo
 
 == Changelog ==
 
+= 3.4.4 =
+* Fix: A `loggedin_session_limit` callback that returns nothing, or anything else that isn't a number, no longer limits every user to one session. The value is ignored and the limit before it applies.
+* Fix: The Add-ons page says when the paid add-ons couldn't be loaded, instead of showing only Login History.
+* Fix: The license routes find an add-on row added through `loggedin_addons_catalog` with its id as a string again.
+
 = 3.4.3 =
 * New: The Add-ons page lists Login History, the free WordPress.org add-on, with buttons to install, activate or open it.
 * Dev: New filter `loggedin_session_limit` changes how many sessions a user may have, before `loggedin_reached_limit` runs.

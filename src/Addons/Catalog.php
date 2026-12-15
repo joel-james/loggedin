@@ -57,6 +57,18 @@ final class Catalog {
 	);
 
 	/**
+	 * Whether the last {@see self::items()} call got add-ons from Freemius.
+	 *
+	 * The free WordPress.org add-ons are listed either way, so an empty
+	 * list no longer shows that Freemius couldn't be reached.
+	 *
+	 * @since 3.4.4
+	 *
+	 * @var bool
+	 */
+	private bool $premium_loaded = true;
+
+	/**
 	 * Add-ons registry.
 	 *
 	 * @since 3.4.0
@@ -133,6 +145,8 @@ final class Catalog {
 			);
 		}
 
+		$this->premium_loaded = ! empty( $catalogue );
+
 		$items = array_merge( $items, $this->wporg_items() );
 
 		/**
@@ -151,12 +165,24 @@ final class Catalog {
 	}
 
 	/**
+	 * Whether the last {@see self::items()} call got add-ons from Freemius.
+	 *
+	 * @since 3.4.4
+	 *
+	 * @return bool
+	 */
+	public function premium_loaded(): bool {
+		return $this->premium_loaded;
+	}
+
+	/**
 	 * Return the shaped row for a single addon id.
 	 *
 	 * Used by the activate / deactivate handlers so the response can
 	 * carry the fresh row back to the React layer in one round-trip.
 	 *
 	 * @since 3.0.0
+	 * @since 3.4.4 Matches a numeric id given as a string again.
 	 *
 	 * @param int $id Addon Freemius id.
 	 *
@@ -164,7 +190,9 @@ final class Catalog {
 	 */
 	public function find( int $id ): array {
 		foreach ( $this->items( false ) as $addon ) {
-			if ( is_int( $addon['id'] ) && $addon['id'] === $id ) {
+			// Numeric ids only: a filtered row may carry its id as a
+			// string, and slug ids must never match.
+			if ( isset( $addon['id'] ) && is_numeric( $addon['id'] ) && (int) $addon['id'] === $id ) {
 				return $addon;
 			}
 		}

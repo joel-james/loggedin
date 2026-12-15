@@ -28,7 +28,10 @@ export function* getItems() {
 			request: { path: '/loggedin/v1/addons' },
 		};
 
-		yield setItems( Array.isArray( data?.items ) ? data.items : [] );
+		yield setItems(
+			Array.isArray( data?.items ) ? data.items : [],
+			data?.premium_loaded !== false
+		);
 	} catch ( error ) {
 		yield setItems( [] );
 
