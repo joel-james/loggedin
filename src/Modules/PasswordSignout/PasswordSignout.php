@@ -25,6 +25,7 @@ namespace FoxeLabs\Loggedin\Modules\PasswordSignout;
 use FoxeLabs\Loggedin\Modules\Module;
 use FoxeLabs\Loggedin\Sessions\SessionStore;
 use FoxeLabs\Loggedin\Settings\Settings;
+use WP_Session_Tokens;
 use WP_User;
 
 defined( 'WPINC' ) || die;
@@ -122,7 +123,12 @@ final class PasswordSignout implements Module {
 	/**
 	 * End the user's sessions, keeping the current one if it is theirs.
 	 *
+	 * Does nothing, and fires no hook, when there is no other session
+	 * to end: a new user, or one changing their password from the only
+	 * device they are signed in on.
+	 *
 	 * @since 3.4.0
+	 * @since 3.5.0 Returns early when no other session would end.
 	 *
 	 * @param int $user_id User id.
 	 *
@@ -133,16 +139,50 @@ final class PasswordSignout implements Module {
 			return;
 		}
 
+		if ( ! $this->has_other_sessions( $user_id ) ) {
+			return;
+		}
+
 		$this->store->end_all( $user_id, true );
 
 		/**
 		 * Fires after a password change ended the user's other sessions.
 		 *
 		 * @since 3.4.0
+		 * @since 3.5.0 Fires only when at least one session ended.
 		 *
 		 * @param int $user_id User whose password changed.
 		 */
 		do_action( 'loggedin_password_signout', $user_id );
+	}
+
+	/**
+	 * Whether the user has a live session that `sign_out()` would end.
+	 *
+	 * Mirrors `SessionStore::end_all()` with `$keep_current`: the
+	 * session making this request doesn't count when it is the user's
+	 * own. Reads through `WP_Session_Tokens`, so it works with any
+	 * storage backend.
+	 *
+	 * @since 3.5.0
+	 *
+	 * @param int $user_id User id.
+	 *
+	 * @return bool
+	 */
+	private function has_other_sessions( int $user_id ): bool {
+		$manager = WP_Session_Tokens::get_instance( $user_id );
+		$others  = count( $manager->get_all() );
+
+		if ( get_current_user_id() === $user_id ) {
+			$token = wp_get_session_token();
+
+			if ( '' !== $token && null !== $manager->get( $token ) ) {
+				--$others;
+			}
+		}
+
+		return $others > 0;
 	}
 
 	/**
