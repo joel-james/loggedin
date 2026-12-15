@@ -20,7 +20,7 @@ Loggedin works with the sessions WordPress already creates, through the standard
 = Loggedin at a glance =
 
 * **What it does:** limits concurrent logins per account, logs out idle users, and manages every signed-in device.
-* **Price:** free. Optional add-ons add per-role limits, per-user limits, a live sessions view and real-time logout.
+* **Price:** free. A free add-on keeps a login history. Paid add-ons add per-role limits, per-user limits, a live sessions view and real-time logout.
 * **Default:** one device per account. A new login signs out the others.
 * **Where the settings are:** Users → Loggedin in the WordPress admin.
 * **Requirements:** WordPress 6.5 or later, PHP 7.4 or later.
@@ -92,6 +92,7 @@ Changing the limit never signs anyone out on the spot. It applies from the next 
 
 Loggedin is complete on its own. These official [add-ons](https://foxelabs.com/software/plugins/loggedin) extend it:
 
+* **[Login History](https://foxelabs.com/software/plugins/loggedin/login-history/) (free):** a log of every sign-in, sign-out and forced logout, with the device, IP address and why each session ended, and optionally failed logins. Search and filter it, see each user's history on their profile, and export it as CSV. Get it on [WordPress.org](https://wordpress.org/plugins/loggedin-login-history/).
 * **[Active Sessions](https://foxelabs.com/software/plugins/loggedin/active-sessions):** see who is logged in right now, every device for each user, and sign out one session or all of them.
 * **[Limit Per Role](https://foxelabs.com/software/plugins/loggedin/limit-per-role):** give each WordPress role its own concurrent login limit.
 * **[Limit Per User](https://foxelabs.com/software/plugins/loggedin/limit-per-user):** set a different limit for one user from their profile.
@@ -108,6 +109,7 @@ Loggedin is complete on its own. These official [add-ons](https://foxelabs.com/s
 * [Compatibility with social, magic-link and popup logins](https://docs.foxelabs.com/software/loggedin/compatibility)
 * [WP-CLI commands](https://docs.foxelabs.com/software/loggedin/wp-cli)
 * [Add-ons](https://docs.foxelabs.com/software/loggedin/addons/)
+* [Login History add-on](https://docs.foxelabs.com/software/loggedin/addons/login-history)
 * [Developer docs: hooks, filters and REST API](https://docs.foxelabs.com/software/loggedin/developer-docs)
 
 = Bug reports =
@@ -147,6 +149,10 @@ Click **Logout All Users** on **Users → Loggedin → Sessions**, or run `wp lo
 = How can I see who is logged in to my WordPress site? =
 
 The Users screen shows each user's number of active sessions and their last login. Each user sees their own devices under **Your sessions** on their profile. For a live list of everyone signed in right now, with every device, add the [Active Sessions](https://foxelabs.com/software/plugins/loggedin/active-sessions) add-on.
+
+= How do I see the login history of my WordPress users? =
+
+The Users screen shows when each user last logged in. For a full log, install the free [Login History](https://wordpress.org/plugins/loggedin-login-history/) add-on. It records every sign-in, sign-out and forced logout, with the device, IP address and why each session ended, and can record failed logins too. Install it from **Users → Loggedin → Add-ons**.
 
 = Can I set different limits for administrators and subscribers? =
 
