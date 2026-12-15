@@ -479,6 +479,7 @@ final class SessionGuard {
 	 *
 	 * @since 3.0.0
 	 * @since 3.4.0 Added the `$count` parameter.
+	 * @since 3.5.0 Compares against the `loggedin_session_limit` filter.
 	 *
 	 * @param int      $user_id User id.
 	 * @param int|null $count   Sessions that count against the limit.
@@ -493,7 +494,7 @@ final class SessionGuard {
 			return false;
 		}
 
-		$maximum = (int) $this->settings->get( 'maximum', 1 );
+		$maximum = $this->session_limit( $user_id );
 		$count   = $count ?? count( WP_Session_Tokens::get_instance( $user_id )->get_all() );
 		$reached = $count >= $maximum;
 
@@ -512,6 +513,42 @@ final class SessionGuard {
 		 * @param int  $count   Active session count.
 		 */
 		return (bool) apply_filters( 'loggedin_reached_limit', $reached, $user_id, $count );
+	}
+
+	/**
+	 * How many sessions this user may have at once.
+	 *
+	 * Add-ons that set a limit for some users (by role, by membership
+	 * level, per user) change the number here and leave the comparison
+	 * to core, so the most specific one wins by priority.
+	 *
+	 * @since 3.5.0
+	 *
+	 * @param int $user_id User id.
+	 *
+	 * @return int At least 1.
+	 */
+	protected function session_limit( int $user_id ): int {
+		$limit = (int) $this->settings->get( 'maximum', 1 );
+
+		/**
+		 * Filter how many sessions a user may have at once.
+		 *
+		 * Runs before `loggedin_reached_limit`, which still gets the
+		 * last word. Add-ons use these priorities, from least to most
+		 * specific: Limit Per Role 10, Membership Limits 20, Limit Per
+		 * User 30. Bypassed users never reach this filter.
+		 *
+		 * @since 3.5.0
+		 *
+		 * @param int $limit   Sessions allowed. Defaults to the global
+		 *                     limit from the settings.
+		 * @param int $user_id User id being checked.
+		 */
+		$limit = (int) apply_filters( 'loggedin_session_limit', $limit, $user_id );
+
+		// A limit below 1 would lock the user out of every login.
+		return max( 1, $limit );
 	}
 
 	/**

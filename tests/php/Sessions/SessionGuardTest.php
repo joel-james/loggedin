@@ -46,6 +46,7 @@ class SessionGuardTest extends WP_UnitTestCase {
 		delete_option( Plugin::OPTION_KEY );
 		remove_all_filters( 'loggedin_bypass' );
 		remove_all_filters( 'loggedin_reached_limit' );
+		remove_all_filters( 'loggedin_session_limit' );
 		remove_all_actions( 'loggedin_login_blocked' );
 
 		parent::tear_down();
@@ -169,6 +170,99 @@ class SessionGuardTest extends WP_UnitTestCase {
 		$result = Plugin::instance()->session_guard()->validate_block_logic( $user, 'correct-horse' );
 
 		$this->assertSame( $user, $result );
+	}
+
+	public function test_session_limit_filter_raises_the_limit(): void {
+		$this->set_settings( 1, 'block' );
+
+		$seen = array();
+		add_filter(
+			'loggedin_session_limit',
+			function ( $limit, $user_id ) use ( &$seen ) {
+				$seen = array( $limit, $user_id );
+
+				return 3;
+			},
+			10,
+			2
+		);
+
+		$user   = get_user_by( 'id', $this->user_id );
+		$result = Plugin::instance()->session_guard()->validate_block_logic( $user, 'correct-horse' );
+
+		$this->assertSame( $user, $result );
+		$this->assertSame( array( 1, $this->user_id ), $seen );
+	}
+
+	public function test_session_limit_filter_lowers_the_limit(): void {
+		$this->set_settings( 5, 'block' );
+
+		add_filter(
+			'loggedin_session_limit',
+			static function () {
+				return 2;
+			}
+		);
+
+		$user = get_user_by( 'id', $this->user_id );
+
+		$this->assertWPError( Plugin::instance()->session_guard()->validate_block_logic( $user, 'correct-horse' ) );
+	}
+
+	public function test_session_limit_below_one_counts_as_one(): void {
+		$this->set_settings( 5, 'block' );
+		WP_Session_Tokens::get_instance( $this->user_id )->destroy_all();
+
+		add_filter( 'loggedin_session_limit', '__return_zero' );
+
+		// With a limit of 0, Block New would refuse even a first login.
+		$user   = get_user_by( 'id', $this->user_id );
+		$result = Plugin::instance()->session_guard()->validate_block_logic( $user, 'correct-horse' );
+
+		$this->assertSame( $user, $result );
+	}
+
+	public function test_reached_limit_runs_after_the_session_limit(): void {
+		$this->set_settings( 5, 'block' );
+
+		add_filter( 'loggedin_session_limit', static fn() => 2 );
+
+		$reached = null;
+		add_filter(
+			'loggedin_reached_limit',
+			function ( $value ) use ( &$reached ) {
+				$reached = $value;
+
+				return false;
+			}
+		);
+
+		$user   = get_user_by( 'id', $this->user_id );
+		$result = Plugin::instance()->session_guard()->validate_block_logic( $user, 'correct-horse' );
+
+		$this->assertTrue( $reached );
+		$this->assertSame( $user, $result );
+	}
+
+	public function test_bypassed_users_never_reach_the_session_limit(): void {
+		$this->set_settings( 1, 'block' );
+
+		add_filter( 'loggedin_bypass', '__return_true' );
+
+		$called = false;
+		add_filter(
+			'loggedin_session_limit',
+			function ( $limit ) use ( &$called ) {
+				$called = true;
+
+				return $limit;
+			}
+		);
+
+		$user = get_user_by( 'id', $this->user_id );
+		Plugin::instance()->session_guard()->validate_block_logic( $user, 'correct-horse' );
+
+		$this->assertFalse( $called );
 	}
 
 	public function test_existing_wp_error_passes_through(): void {

@@ -221,6 +221,7 @@ Yes. `wp loggedin sessions` lists, counts and ends a user's sessions, and `wp lo
 
 = 3.5.0 =
 * New: The Add-ons page lists Login History, the free WordPress.org add-on, with buttons to install, activate or open it.
+* Dev: New filter `loggedin_session_limit` changes how many sessions a user may have, before `loggedin_reached_limit` runs.
 
 = 3.4.2 =
 * New: Under Logout Oldest or Logout All, the person who just signed in is told that their login signed out their other devices, in wp-admin or as a WooCommerce notice. On for new installs; turn it on under Lockout & recovery on an updated site. Thanks to navidabdi and sun for the original pull request.
