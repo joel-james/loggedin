@@ -37,12 +37,34 @@ class PasswordSignoutTest extends WP_UnitTestCase {
 
 	public function tear_down(): void {
 		delete_option( Plugin::OPTION_KEY );
+		unset( $_COOKIE[ LOGGED_IN_COOKIE ] );
+		wp_set_current_user( 0 );
 
 		parent::tear_down();
 	}
 
 	private function sessions(): int {
 		return count( WP_Session_Tokens::get_instance( $this->user_id )->get_all() );
+	}
+
+	/**
+	 * Count how often the action fires while `$change` runs.
+	 */
+	private function signouts( callable $change ): int {
+		$before = did_action( 'loggedin_password_signout' );
+		$change();
+
+		return did_action( 'loggedin_password_signout' ) - $before;
+	}
+
+	/**
+	 * Sign the user in on one more device and make it this request's session.
+	 */
+	private function use_new_session(): void {
+		$token = WP_Session_Tokens::get_instance( $this->user_id )->create( time() + HOUR_IN_SECONDS );
+
+		wp_set_current_user( $this->user_id );
+		$_COOKIE[ LOGGED_IN_COOKIE ] = wp_generate_auth_cookie( $this->user_id, time() + HOUR_IN_SECONDS, 'logged_in', $token );
 	}
 
 	public function test_a_password_reset_ends_every_session(): void {
@@ -102,5 +124,66 @@ class PasswordSignoutTest extends WP_UnitTestCase {
 		reset_password( get_user_by( 'id', $this->user_id ), 'new-password-3' );
 
 		$this->assertSame( 2, $this->sessions() );
+	}
+
+	public function test_the_action_fires_when_sessions_ended(): void {
+		$fired = $this->signouts(
+			function () {
+				reset_password( get_user_by( 'id', $this->user_id ), 'new-password-4' );
+			}
+		);
+
+		$this->assertSame( 1, $fired );
+	}
+
+	public function test_nothing_fires_for_a_user_with_no_sessions(): void {
+		WP_Session_Tokens::get_instance( $this->user_id )->destroy_all();
+
+		$all   = did_action( 'loggedin_destroy_all_sessions' );
+		$fired = $this->signouts(
+			function () {
+				reset_password( get_user_by( 'id', $this->user_id ), 'new-password-5' );
+			}
+		);
+
+		$this->assertSame( 0, $fired );
+		$this->assertSame( $all, did_action( 'loggedin_destroy_all_sessions' ) );
+	}
+
+	public function test_nothing_fires_when_only_the_current_session_is_left(): void {
+		WP_Session_Tokens::get_instance( $this->user_id )->destroy_all();
+		$this->use_new_session();
+
+		$fired = $this->signouts(
+			function () {
+				wp_set_password( 'new-password-6', $this->user_id );
+			}
+		);
+
+		$this->assertSame( 0, $fired );
+		$this->assertSame( 1, $this->sessions() );
+	}
+
+	public function test_changing_your_own_password_keeps_your_session(): void {
+		$this->use_new_session();
+
+		$fired = $this->signouts(
+			function () {
+				wp_set_password( 'new-password-7', $this->user_id );
+			}
+		);
+
+		$this->assertSame( 1, $fired );
+		$this->assertSame( 1, $this->sessions() );
+	}
+
+	public function test_creating_a_user_fires_nothing(): void {
+		$fired = $this->signouts(
+			static function () {
+				wp_create_user( 'brand-new', 'first-password', 'brand-new@example.org' );
+			}
+		);
+
+		$this->assertSame( 0, $fired );
 	}
 }
