@@ -57,6 +57,10 @@
 	--loggedin-info-stroke: #adc6e2;
 	--loggedin-info-icon: #0a4b78;
 	--loggedin-star: #dba617;
+	--loggedin-premium-bg: #f5f0ff;
+	--loggedin-premium-stroke: #d6c4f5;
+	--loggedin-premium-text: #5b2a9e;
+	--loggedin-free-text: #00661a;
 	--loggedin-font-mono: ui-monospace, sfmono-regular, menlo, consolas, monospace;
 	--loggedin-space-4: 16px;
 	--loggedin-space-5: 20px;
@@ -1002,6 +1006,45 @@ html {
 	border-radius: var(--loggedin-radius-surface);
 	background: var(--loggedin-surface-weak);
 	color: var(--loggedin-fg);
+}
+
+.loggedin-addon__tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-left: auto;
+}
+
+/*
+ * Tags on an add-on card. New is the admin colour, as on the sidebar's
+ * badge; Premium is purple and Free green, so the two read apart at a
+ * glance in every colour scheme. Text on each tint clears 4.5:1.
+ */
+.loggedin-tag {
+	padding: 0 8px;
+	border: 1px solid transparent;
+	border-radius: var(--loggedin-radius-pill);
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 18px;
+	white-space: nowrap;
+}
+
+.loggedin-tag--new {
+	background: var(--loggedin-theme);
+	color: var(--loggedin-on-theme);
+}
+
+.loggedin-tag--premium {
+	border-color: var(--loggedin-premium-stroke);
+	background: var(--loggedin-premium-bg);
+	color: var(--loggedin-premium-text);
+}
+
+.loggedin-tag--free {
+	border-color: var(--loggedin-success-stroke);
+	background: var(--loggedin-success-bg);
+	color: var(--loggedin-free-text);
 }
 
 .loggedin-addon__icon img {

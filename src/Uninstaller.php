@@ -10,7 +10,6 @@ declare( strict_types = 1 );
 
 namespace FoxeLabs\Loggedin;
 
-use FoxeLabs\Loggedin\Addons\NewAddon;
 use FoxeLabs\Loggedin\Admin\ExemptAdminsNotice;
 use FoxeLabs\Loggedin\Modules\AutoLogout\Settings as AutoLogoutSettings;
 use FoxeLabs\Loggedin\Modules\Lockout\Displaced;
@@ -76,7 +75,6 @@ final class Uninstaller {
 	 * User meta keys. User meta is shared by every site on a network.
 	 *
 	 * @since 3.4.0
-	 * @since 3.4.5 Adds `loggedin_addons_seen`.
 	 *
 	 * @var string[]
 	 */
@@ -87,7 +85,6 @@ final class Uninstaller {
 		Unlock::REQUEST_META,
 		Unlock::UNLOCK_META,
 		Unlock::SENT_META,
-		NewAddon::META_KEY,
 		'loggedin_review_dismissed',
 		// Before 3.0.2.
 		'loggedin_rating_notice_dismissed',

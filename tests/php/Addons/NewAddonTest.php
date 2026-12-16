@@ -11,7 +11,6 @@ namespace FoxeLabs\Loggedin\Tests\Addons;
 
 use FoxeLabs\Loggedin\Addons\NewAddon;
 use FoxeLabs\Loggedin\Plugin;
-use FoxeLabs\Loggedin\Uninstaller;
 use WP_REST_Request;
 use WP_UnitTestCase;
 
@@ -60,25 +59,23 @@ class NewAddonTest extends WP_UnitTestCase {
 		file_put_contents( $path, "<?php\n/* Plugin Name: Loggedin - Login History */\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- test fixture.
 	}
 
-	public function test_an_admin_who_has_not_opened_add_ons_sees_the_newest_add_on(): void {
+	public function test_an_admin_sees_the_newest_add_on(): void {
 		$this->admin();
 
 		$this->assertSame( 'Login History', $this->vars()['newAddon'] );
 	}
 
-	public function test_opening_add_ons_clears_it(): void {
-		$user_id = $this->admin();
+	public function test_it_stays_after_the_add_ons_page_is_opened(): void {
+		$this->admin();
 
-		Plugin::instance()->new_addon()->mark_seen( $user_id );
+		rest_do_request( new WP_REST_Request( 'GET', '/loggedin/v1/addons' ) );
 
-		$this->assertSame( '', $this->vars()['newAddon'] );
+		$this->assertSame( 'Login History', $this->vars()['newAddon'] );
 	}
 
-	public function test_it_shows_again_when_a_release_adds_another_add_on(): void {
-		$user_id = $this->admin();
-
-		// Seen an older newest add-on.
-		update_user_meta( $user_id, NewAddon::META_KEY, 'an-older-add-on' );
+	public function test_it_stays_once_installed(): void {
+		$this->admin();
+		$this->install_login_history();
 
 		$this->assertSame( 'Login History', $this->vars()['newAddon'] );
 	}
@@ -91,13 +88,6 @@ class NewAddonTest extends WP_UnitTestCase {
 
 	public function test_nobody_signed_in_never_sees_it(): void {
 		wp_set_current_user( 0 );
-
-		$this->assertSame( '', $this->vars()['newAddon'] );
-	}
-
-	public function test_it_is_not_new_once_installed(): void {
-		$this->admin();
-		$this->install_login_history();
 
 		$this->assertSame( '', $this->vars()['newAddon'] );
 	}
@@ -127,7 +117,6 @@ class NewAddonTest extends WP_UnitTestCase {
 		$vars = $this->vars( array( 'activeAddons' => array( 'loggedin-limit-per-role' ) ) );
 
 		$this->assertSame( array( 'loggedin-limit-per-role', 'loggedin-login-history' ), $vars['activeAddons'] );
-		$this->assertSame( '', $vars['newAddon'] );
 	}
 
 	public function test_it_survives_a_non_array_from_an_earlier_callback(): void {
@@ -139,31 +128,12 @@ class NewAddonTest extends WP_UnitTestCase {
 		$this->assertSame( 'Login History', $vars['newAddon'] );
 	}
 
-	public function test_the_seen_route_clears_it_for_the_current_user(): void {
-		$user_id = $this->admin();
-		$other   = self::factory()->user->create( array( 'role' => 'administrator' ) );
+	public function test_the_card_of_the_newest_add_on_says_new(): void {
+		$this->admin();
 
-		$response = rest_do_request( new WP_REST_Request( 'POST', '/loggedin/v1/addons/seen' ) );
+		$items = Plugin::instance()->catalog()->items();
+		$new   = array_column( array_filter( $items, static fn( $item ) => $item['is_new'] ), 'id' );
 
-		$this->assertSame( 200, $response->get_status() );
-		$this->assertSame( 'login-history', get_user_meta( $user_id, NewAddon::META_KEY, true ) );
-		$this->assertSame( '', get_user_meta( $other, NewAddon::META_KEY, true ) );
-	}
-
-	public function test_the_seen_route_needs_manage_options(): void {
-		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
-
-		$response = rest_do_request( new WP_REST_Request( 'POST', '/loggedin/v1/addons/seen' ) );
-
-		$this->assertSame( 403, $response->get_status() );
-	}
-
-	public function test_uninstall_removes_it(): void {
-		$user_id = $this->admin();
-		Plugin::instance()->new_addon()->mark_seen( $user_id );
-
-		( new Uninstaller() )->run();
-
-		$this->assertSame( '', get_user_meta( $user_id, NewAddon::META_KEY, true ) );
+		$this->assertSame( array( NewAddon::LATEST['id'] ), $new );
 	}
 }

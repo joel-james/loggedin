@@ -657,7 +657,7 @@ final class Plugin {
 		return $this->service(
 			AddonsEndpoint::class,
 			function () {
-				return new AddonsEndpoint( $this->addons(), $this->catalog(), $this->new_addon() );
+				return new AddonsEndpoint( $this->addons(), $this->catalog() );
 			}
 		);
 	}

@@ -1,12 +1,13 @@
 <?php
 /**
- * The "New" badge on the Add-ons page.
+ * The "New" badge for the newest add-on.
  *
- * An add-on released after an admin last opened the Add-ons page is easy
- * to miss: nothing else on the screen changes. The page's sidebar item
- * shows "New" until each admin opens the page once. The add-on is named
- * here in code, so deciding fetches nothing; a release that adds an
- * add-on changes {@see self::LATEST}, and the badge shows again.
+ * An add-on released after an admin last looked at the Add-ons page is
+ * easy to miss: nothing else on the screen changes. The page's sidebar
+ * item and the add-on's card say "New" for as long as the add-on is
+ * named here. It is named in code, so deciding fetches nothing; a later
+ * release names the next add-on, or stops registering this class to
+ * drop the badge.
  *
  * The badge is drawn on Loggedin's own screen only, never as a notice
  * elsewhere in wp-admin.
@@ -22,31 +23,21 @@ namespace FoxeLabs\Loggedin\Addons;
 defined( 'WPINC' ) || die;
 
 /**
- * Tells each admin once about the newest add-on.
+ * Marks the newest add-on as new on the Add-ons page.
  *
  * @since 3.4.5
  */
 final class NewAddon {
 
 	/**
-	 * User meta: id of the newest add-on the user has seen on the Add-ons page.
+	 * The newest add-on: its Add-ons page id and name.
 	 *
 	 * @since 3.4.5
 	 *
-	 * @var string
+	 * @var array{id: string, title: string}
 	 */
-	public const META_KEY = 'loggedin_addons_seen';
-
-	/**
-	 * The newest add-on: its Add-ons page id, plugin slug and name.
-	 *
-	 * @since 3.4.5
-	 *
-	 * @var array{id: string, slug: string, title: string}
-	 */
-	private const LATEST = array(
+	public const LATEST = array(
 		'id'    => 'login-history',
-		'slug'  => 'loggedin-login-history',
 		'title' => 'Login History',
 	);
 
@@ -96,19 +87,18 @@ final class NewAddon {
 	 * @return array<string, mixed>
 	 */
 	public function script_vars( $vars ): array {
-		$vars      = (array) $vars;
-		$installed = $this->catalog->installed_slugs();
+		$vars = (array) $vars;
 
 		$vars['activeAddons'] = array_values(
 			array_unique(
 				array_merge(
 					array_map( 'strval', (array) ( $vars['activeAddons'] ?? array() ) ),
-					$installed
+					$this->catalog->installed_slugs()
 				)
 			)
 		);
 
-		$vars['newAddon'] = $this->is_new( get_current_user_id(), $installed )
+		$vars['newAddon'] = $this->is_new( get_current_user_id() )
 			? self::LATEST['title']
 			: '';
 
@@ -116,42 +106,18 @@ final class NewAddon {
 	}
 
 	/**
-	 * Whether the user should see the newest add-on marked as new.
+	 * Whether the user sees the sidebar's "New" badge.
 	 *
-	 * Only for users who can install it, until they open the Add-ons
-	 * page, and never once it is installed.
-	 *
-	 * @since 3.4.5
-	 *
-	 * @param int                $user_id   User id.
-	 * @param array<int, string> $installed Slugs of the add-ons on the site.
-	 *
-	 * @return bool
-	 */
-	public function is_new( int $user_id, array $installed ): bool {
-		if ( ! $user_id || ! user_can( $user_id, 'install_plugins' ) ) {
-			return false;
-		}
-
-		if ( in_array( self::LATEST['slug'], $installed, true ) ) {
-			return false;
-		}
-
-		return get_user_meta( $user_id, self::META_KEY, true ) !== self::LATEST['id'];
-	}
-
-	/**
-	 * Record that the user opened the Add-ons page.
+	 * Only users who can install plugins can act on it. It stays until a
+	 * release removes it, installed or not, like the card's badge.
 	 *
 	 * @since 3.4.5
 	 *
 	 * @param int $user_id User id.
 	 *
-	 * @return void
+	 * @return bool
 	 */
-	public function mark_seen( int $user_id ): void {
-		if ( $user_id ) {
-			update_user_meta( $user_id, self::META_KEY, self::LATEST['id'] );
-		}
+	public function is_new( int $user_id ): bool {
+		return $user_id > 0 && user_can( $user_id, 'install_plugins' );
 	}
 }
