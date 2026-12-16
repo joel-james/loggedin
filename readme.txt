@@ -4,7 +4,7 @@ Tags: session management, concurrent login, auto logout, force logout, account s
 Donate link: https://paypal.me/JoelCJ
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 3.4.4
+Stable tag: 3.4.5
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
