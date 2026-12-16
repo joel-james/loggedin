@@ -78,7 +78,7 @@ function wporgFooterFor( addon, navigate, hrefFor ) {
 			return {
 				status: {
 					tone: 'off',
-					text: __( 'Free · not installed', 'loggedin' ),
+					text: __( 'Not installed', 'loggedin' ),
 				},
 				action: (
 					<Button
@@ -96,7 +96,7 @@ function wporgFooterFor( addon, navigate, hrefFor ) {
 			return {
 				status: {
 					tone: 'off',
-					text: __( 'Free · not installed', 'loggedin' ),
+					text: __( 'Not installed', 'loggedin' ),
 				},
 				action: (
 					<StoreButton
@@ -161,9 +161,7 @@ function footerFor( addon, onManage ) {
 	return {
 		status: {
 			tone: 'off',
-			text: addon.is_premium
-				? __( 'Premium · not installed', 'loggedin' )
-				: __( 'Free · not installed', 'loggedin' ),
+			text: __( 'Not installed', 'loggedin' ),
 		},
 		action: href && (
 			<StoreButton href={ href } icon="cart" variant="secondary">
@@ -171,6 +169,29 @@ function footerFor( addon, onManage ) {
 			</StoreButton>
 		),
 	};
+}
+
+/**
+ * The coloured labels beside an add-on's name: New for the newest one,
+ * then Premium or Free.
+ *
+ * @param {Object} addon Catalogue row from REST.
+ * @return {Array} Tags for AddonCard.
+ */
+function tagsFor( addon ) {
+	const tags = [];
+
+	if ( addon.is_new ) {
+		tags.push( { tone: 'new', text: __( 'New', 'loggedin' ) } );
+	}
+
+	tags.push(
+		addon.is_premium
+			? { tone: 'premium', text: __( 'Premium', 'loggedin' ) }
+			: { tone: 'free', text: __( 'Free', 'loggedin' ) }
+	);
+
+	return tags;
 }
 
 /**
@@ -332,7 +353,9 @@ export function AddonsPage( { navigate, hrefFor } ) {
 						aria-disabled={ isRefreshing }
 						onClick={ () => ! isRefreshing && refresh() }
 					>
-						{ __( 'Refresh list', 'loggedin' ) }
+						{ isRefreshing
+							? __( 'Refreshing…', 'loggedin' )
+							: __( 'Refresh list', 'loggedin' ) }
 					</Button>
 				}
 			/>
@@ -369,7 +392,12 @@ export function AddonsPage( { navigate, hrefFor } ) {
 				</Notice>
 			) }
 			{ ! isLoading && items.length > 0 && (
-				<div className="loggedin-addons">
+				<div
+					className={ `loggedin-addons${
+						isRefreshing ? ' loggedin-addons--refreshing' : ''
+					}` }
+					aria-busy={ isRefreshing }
+				>
 					{ items.map( ( item ) => {
 						const { status, action } =
 							item.source === 'wordpress.org'
@@ -387,6 +415,7 @@ export function AddonsPage( { navigate, hrefFor } ) {
 								description={ item.description }
 								status={ status }
 								action={ action }
+								tags={ tagsFor( item ) }
 							/>
 						);
 					} ) }

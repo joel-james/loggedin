@@ -21,10 +21,12 @@ namespace FoxeLabs\Loggedin;
 
 use FoxeLabs\Loggedin\Addons\Addons;
 use FoxeLabs\Loggedin\Addons\Catalog;
+use FoxeLabs\Loggedin\Addons\NewAddon;
 use FoxeLabs\Loggedin\Addons\OutdatedAddons;
 use FoxeLabs\Loggedin\Admin\Admin;
 use FoxeLabs\Loggedin\Admin\Assets;
 use FoxeLabs\Loggedin\Admin\ExemptAdminsNotice;
+use FoxeLabs\Loggedin\Admin\Notices;
 use FoxeLabs\Loggedin\Cli\Commands;
 use FoxeLabs\Loggedin\Modules\AutoLogout\AutoLogout;
 use FoxeLabs\Loggedin\Modules\Lockout\Lockout;
@@ -32,6 +34,7 @@ use FoxeLabs\Loggedin\Modules\Module;
 use FoxeLabs\Loggedin\Modules\PasswordSignout\PasswordSignout;
 use FoxeLabs\Loggedin\Modules\UserSessions\UserSessions;
 use FoxeLabs\Loggedin\Rest\AddonsEndpoint;
+use FoxeLabs\Loggedin\Rest\NoticesEndpoint;
 use FoxeLabs\Loggedin\Rest\SessionsEndpoint;
 use FoxeLabs\Loggedin\Rest\SettingsEndpoint;
 use FoxeLabs\Loggedin\Sessions\LastLogin;
@@ -61,7 +64,7 @@ final class Plugin {
 	 *
 	 * @since 3.0.0
 	 */
-	public const VERSION = '3.4.4';
+	public const VERSION = '3.4.5';
 
 	/**
 	 * Plugin slug used in menu URLs, asset handles and CSS classes.
@@ -297,12 +300,15 @@ final class Plugin {
 			$this->assets()->register();
 			$this->exempt_admins_notice()->register();
 			$this->outdated_addons()->register();
+			$this->new_addon()->register();
+			$this->notices()->register();
 		}
 
 		// Each endpoint only adds a `rest_api_init` callback here.
 		$this->settings_endpoint()->register();
 		$this->sessions_endpoint()->register();
 		$this->addons_endpoint()->register();
+		$this->notices_endpoint()->register();
 
 		// The command classes are never loaded on a web request.
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
@@ -592,6 +598,54 @@ final class Plugin {
 			OutdatedAddons::class,
 			function () {
 				return new OutdatedAddons( $this->addons() );
+			}
+		);
+	}
+
+	/**
+	 * The "New" badge on the Add-ons page.
+	 *
+	 * @since 3.4.5
+	 *
+	 * @return NewAddon
+	 */
+	public function new_addon(): NewAddon {
+		return $this->service(
+			NewAddon::class,
+			function () {
+				return new NewAddon( $this->catalog() );
+			}
+		);
+	}
+
+	/**
+	 * Dismissed notices on Loggedin's screen.
+	 *
+	 * @since 3.4.5
+	 *
+	 * @return Notices
+	 */
+	public function notices(): Notices {
+		return $this->service(
+			Notices::class,
+			function () {
+				return new Notices();
+			}
+		);
+	}
+
+	/**
+	 * `/loggedin/v1/notices`.
+	 *
+	 * @since 3.4.5
+	 *
+	 * @return NoticesEndpoint
+	 */
+	public function notices_endpoint(): NoticesEndpoint {
+		return $this->service(
+			NoticesEndpoint::class,
+			function () {
+				return new NoticesEndpoint( $this->notices() );
 			}
 		);
 	}

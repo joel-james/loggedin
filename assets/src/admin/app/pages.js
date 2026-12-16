@@ -51,11 +51,13 @@ export const groups = () => [
  * Sidebar groups holding their pages, each page flagged when a setting on
  * it has an error. Groups with no pages are left out.
  *
- * @param {Array}  pages  Resolved pages (see resolvePages).
- * @param {Object} errors Error text by `option.key`.
- * @return {Array} Groups: [{ id, label, pages: [{ ...page, flag }] }].
+ * @param {Array}  pages    Resolved pages (see resolvePages).
+ * @param {Object} errors   Error text by `option.key`.
+ * @param {Object} [badges] Badges by page id: { count, label }, such as
+ *                          "New" on Add-ons.
+ * @return {Array} Groups: [{ id, label, pages: [{ ...page, flag, badge }] }].
  */
-export const groupsWithPages = ( pages, errors ) =>
+export const groupsWithPages = ( pages, errors, badges = {} ) =>
 	groups()
 		.map( ( group ) => ( {
 			...group,
@@ -63,6 +65,7 @@ export const groupsWithPages = ( pages, errors ) =>
 				.filter( ( item ) => item.group === group.id )
 				.map( ( item ) => ( {
 					...item,
+					badge: badges[ item.id ] || item.badge,
 					flag: Object.keys( errors ).some( ( error ) =>
 						item.keys.some( ( key ) =>
 							key.endsWith( '.' )

@@ -74,6 +74,7 @@ export function SectionHead( { title, action } ) {
  * @param {string}  props.description One sentence on what it adds.
  * @param {Object}  props.status      State: { tone: 'on'|'warning'|'off', text }.
  * @param {Element} [props.action]    The one action for that state.
+ * @param {Array}   [props.tags]      Coloured labels beside the name: [{ tone: 'new'|'premium'|'free', text }].
  * @return {Element} Card.
  */
 export function AddonCard( {
@@ -83,6 +84,7 @@ export function AddonCard( {
 	description,
 	status,
 	action,
+	tags = [],
 } ) {
 	return (
 		<section className="loggedin-addon">
@@ -101,6 +103,18 @@ export function AddonCard( {
 						title
 					) }
 				</h3>
+				{ tags.length > 0 && (
+					<span className="loggedin-addon__tags">
+						{ tags.map( ( tag ) => (
+							<span
+								key={ tag.tone }
+								className={ `loggedin-tag loggedin-tag--${ tag.tone }` }
+							>
+								{ tag.text }
+							</span>
+						) ) }
+					</span>
+				) }
 			</div>
 			<p className="loggedin-addon__desc">{ description }</p>
 			<div className="loggedin-addon__footer">

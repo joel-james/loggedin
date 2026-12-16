@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3a586f000a1bc4d341f1788167d72cf2",
+    "content-hash": "08bc5a7021657200cf1470456fbc227a",
     "packages": [
         {
             "name": "foxelabs/wp-freemius-client",

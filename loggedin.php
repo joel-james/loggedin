@@ -21,7 +21,7 @@
  * Plugin Name:       Loggedin - Session Manager: Limit Concurrent Logins & Auto Logout
  * Plugin URI:        https://foxelabs.com/software/plugins/loggedin
  * Description:       Session and login manager. Limit concurrent logins, stop account sharing, auto logout idle users and force logout any device.
- * Version:           3.4.4
+ * Version:           3.4.5
  * Author:            Joel James
  * Author URI:        https://foxelabs.com/
  * Donate link:       https://paypal.me/JoelCJ

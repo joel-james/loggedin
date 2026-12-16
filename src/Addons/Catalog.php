@@ -103,6 +103,9 @@ final class Catalog {
 	 *   - `license_key`       — raw key value, so the input can
 	 *                           pre-fill and go read-only when active.
 	 *   - `source`            — `freemius` or `wordpress.org`.
+	 *   - `is_new`            — whether it is the newest add-on,
+	 *                           {@see NewAddon::LATEST}; the card
+	 *                           says "New".
 	 *
 	 * Free WordPress.org add-ons follow, from {@see Catalog::wporg_items()},
 	 * whether or not Freemius answered.
@@ -111,6 +114,7 @@ final class Catalog {
 	 *
 	 * @since 3.0.0
 	 * @since 3.4.3 Adds `source`, and the free WordPress.org add-ons.
+	 * @since 3.4.5 Adds `is_new`.
 	 *
 	 * @param bool $force Force a Freemius API refresh.
 	 *
@@ -149,6 +153,11 @@ final class Catalog {
 
 		$items = array_merge( $items, $this->wporg_items() );
 
+		foreach ( $items as $index => $item ) {
+			// String compare: Freemius ids are numbers, WordPress.org ids slugs.
+			$items[ $index ]['is_new'] = NewAddon::LATEST['id'] === (string) $item['id'];
+		}
+
 		/**
 		 * Filter the shaped addon catalogue before it goes over REST.
 		 *
@@ -173,6 +182,35 @@ final class Catalog {
 	 */
 	public function premium_loaded(): bool {
 		return $this->premium_loaded;
+	}
+
+	/**
+	 * Slugs of the add-ons on this site.
+	 *
+	 * A WordPress.org add-on counts once its files are there, active or
+	 * not. An add-on sold through Freemius counts once it registers with
+	 * Loggedin, which it does while active. Nothing is fetched.
+	 *
+	 * @since 3.4.5
+	 *
+	 * @return array<int, string>
+	 */
+	public function installed_slugs(): array {
+		$slugs = array();
+
+		foreach ( self::WPORG_ADDONS as $addon ) {
+			if ( file_exists( WP_PLUGIN_DIR . '/' . $addon['file'] ) ) {
+				$slugs[] = $addon['slug'];
+			}
+		}
+
+		foreach ( $this->addons->get_registered_addons() as $args ) {
+			if ( is_array( $args ) && ! empty( $args['slug'] ) ) {
+				$slugs[] = (string) $args['slug'];
+			}
+		}
+
+		return array_values( array_unique( $slugs ) );
 	}
 
 	/**
