@@ -232,6 +232,7 @@ final class Assets {
 		 *
 		 * @since 3.0.0
 		 * @since 3.4.0 Adds `wpVersion`, `phpVersion`, `urls`, `defaultMessage`, `homeUrl`, `activeAddons`, `roles`, `autoLogout` (added by the auto logout module), `schema` and `notices`. Each notice is an array with `id`, `tone` (`info`, `success`, `warning` or `error`), `title`, and optionally `text`, `items` (a list of strings) and `actions` (each with `label`, `href` and an optional `primary` flag); the app draws them above the page.
+		 * @since 3.4.5 Adds `newAddon`. A notice may set `dismissible`: an `info` or `success` notice then gets a Dismiss button, and stays hidden for that user once dismissed. Add it below priority 99, and give it an id of lowercase letters, digits, `-` and `_`.
 		 *
 		 * @param array $vars Vars passed into the React tree.
 		 */

@@ -103,6 +103,9 @@ final class Catalog {
 	 *   - `license_key`       — raw key value, so the input can
 	 *                           pre-fill and go read-only when active.
 	 *   - `source`            — `freemius` or `wordpress.org`.
+	 *   - `is_new`            — whether it is the newest add-on,
+	 *                           {@see NewAddon::LATEST}; the card
+	 *                           says "New".
 	 *
 	 * Free WordPress.org add-ons follow, from {@see Catalog::wporg_items()},
 	 * whether or not Freemius answered.
@@ -111,6 +114,7 @@ final class Catalog {
 	 *
 	 * @since 3.0.0
 	 * @since 3.4.3 Adds `source`, and the free WordPress.org add-ons.
+	 * @since 3.4.5 Adds `is_new`.
 	 *
 	 * @param bool $force Force a Freemius API refresh.
 	 *
@@ -148,6 +152,11 @@ final class Catalog {
 		$this->premium_loaded = ! empty( $catalogue );
 
 		$items = array_merge( $items, $this->wporg_items() );
+
+		foreach ( $items as $index => $item ) {
+			// String compare: Freemius ids are numbers, WordPress.org ids slugs.
+			$items[ $index ]['is_new'] = NewAddon::LATEST['id'] === (string) $item['id'];
+		}
 
 		/**
 		 * Filter the shaped addon catalogue before it goes over REST.

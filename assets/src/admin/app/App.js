@@ -25,7 +25,7 @@ import AppFooter from './footer';
 import { groupsWithPages, resolvePages } from './pages';
 import ScreenNotices from './screen-notices';
 import useRoute, { tabUrl } from './use-route';
-import useNewAddon from './use-new-addon';
+import newAddonBadges from './new-addon';
 import useSaveBar from './use-save-bar';
 import { validate } from './validate';
 
@@ -65,7 +65,7 @@ export default function App( { boot } ) {
 		saves: page.saves,
 	} );
 
-	const badges = useNewAddon( boot.newAddon, page.id );
+	const badges = newAddonBadges( boot.newAddon );
 	const navGroups = groupsWithPages( pages, errors, badges );
 
 	const Page = page.render;
