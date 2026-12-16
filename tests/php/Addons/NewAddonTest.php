@@ -136,4 +136,49 @@ class NewAddonTest extends WP_UnitTestCase {
 
 		$this->assertSame( array( NewAddon::LATEST['id'] ), $new );
 	}
+
+	/**
+	 * Ids of the notices the screen gets, after dismissed ones are dropped.
+	 *
+	 * @return array<int, string>
+	 */
+	private function notice_ids(): array {
+		$vars = Plugin::instance()->notices()->script_vars( $this->vars() );
+
+		return array_column( $vars['notices'] ?? array(), 'id' );
+	}
+
+	public function test_a_notice_announces_the_newest_add_on(): void {
+		$this->admin();
+
+		$notice = $this->vars()['notices'][0];
+
+		$this->assertSame( 'new-addon-login-history', $notice['id'] );
+		$this->assertTrue( $notice['dismissible'] );
+		$this->assertSame( 'New add-on: Login History', $notice['title'] );
+		$this->assertStringContainsString( 'page=loggedin', $notice['actions'][0]['href'] );
+		$this->assertStringContainsString( 'tab=addons', $notice['actions'][0]['href'] );
+	}
+
+	public function test_the_notice_goes_once_dismissed(): void {
+		$user_id = $this->admin();
+
+		Plugin::instance()->notices()->dismiss( $user_id, 'new-addon-login-history' );
+
+		$this->assertSame( array(), $this->notice_ids() );
+		$this->assertSame( 'Login History', $this->vars()['newAddon'] );
+	}
+
+	public function test_the_notice_goes_once_installed(): void {
+		$this->admin();
+		$this->install_login_history();
+
+		$this->assertSame( array(), $this->notice_ids() );
+	}
+
+	public function test_users_who_cannot_install_plugins_get_no_notice(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'editor' ) ) );
+
+		$this->assertSame( array(), $this->notice_ids() );
+	}
 }

@@ -228,7 +228,9 @@ Yes. `wp loggedin sessions` lists, counts and ends a user's sessions, and `wp lo
 = 3.4.5 =
 * New: Add-ons in the sidebar, and the newest add-on's card, say "New". The sidebar badge shows to users who can install plugins.
 * New: Each add-on card says Premium or Free, in purple or green.
-* New: A line on the Sessions page points to Login History, the free add-on, until it's installed.
+* New: A notice on Loggedin's screen announces Login History, the free add-on. Dismiss it, and it stays hidden for you.
+* New: A line on the Sessions page points to Login History until it's installed.
+* Dev: Notices in the `notices` script var can set `dismissible`; new route `POST /loggedin/v1/notices/{id}/dismiss` remembers it per user.
 * Dev: The add-on list routes return `is_new` on each row. New JS filter `loggedin.sessions.login_history.cross_sell`, and `newAddon` in the admin script vars. `activeAddons` also lists installed WordPress.org add-ons.
 
 = 3.4.4 =

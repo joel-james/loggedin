@@ -5,12 +5,13 @@
  * An add-on released after an admin last looked at the Add-ons page is
  * easy to miss: nothing else on the screen changes. The page's sidebar
  * item and the add-on's card say "New" for as long as the add-on is
- * named here. It is named in code, so deciding fetches nothing; a later
- * release names the next add-on, or stops registering this class to
- * drop the badge.
+ * named here, and a dismissible notice above every page announces it
+ * until it is installed or dismissed. It is named in code, so deciding
+ * fetches nothing; a later release names the next add-on, or stops
+ * registering this class to drop both.
  *
- * The badge is drawn on Loggedin's own screen only, never as a notice
- * elsewhere in wp-admin.
+ * Both are drawn on Loggedin's own screen only, never elsewhere in
+ * wp-admin.
  *
  * @since 3.4.5
  * @package FoxeLabs\Loggedin\Addons
@@ -19,6 +20,8 @@
 declare( strict_types = 1 );
 
 namespace FoxeLabs\Loggedin\Addons;
+
+use FoxeLabs\Loggedin\Plugin;
 
 defined( 'WPINC' ) || die;
 
@@ -30,14 +33,15 @@ defined( 'WPINC' ) || die;
 final class NewAddon {
 
 	/**
-	 * The newest add-on: its Add-ons page id and name.
+	 * The newest add-on: its Add-ons page id, plugin slug and name.
 	 *
 	 * @since 3.4.5
 	 *
-	 * @var array{id: string, title: string}
+	 * @var array{id: string, slug: string, title: string}
 	 */
 	public const LATEST = array(
 		'id'    => 'login-history',
+		'slug'  => 'loggedin-login-history',
 		'title' => 'Login History',
 	);
 
@@ -73,7 +77,7 @@ final class NewAddon {
 	}
 
 	/**
-	 * Add `newAddon`, and the installed WordPress.org add-ons to `activeAddons`.
+	 * Add `newAddon`, its notice, and the installed WordPress.org add-ons to `activeAddons`.
 	 *
 	 * `activeAddons` hides the one-line add-on hints. Add-ons sold
 	 * through Freemius are in it once they register; a WordPress.org
@@ -87,22 +91,66 @@ final class NewAddon {
 	 * @return array<string, mixed>
 	 */
 	public function script_vars( $vars ): array {
-		$vars = (array) $vars;
+		$vars      = (array) $vars;
+		$installed = $this->catalog->installed_slugs();
+		$is_new    = $this->is_new( get_current_user_id() );
 
 		$vars['activeAddons'] = array_values(
 			array_unique(
 				array_merge(
 					array_map( 'strval', (array) ( $vars['activeAddons'] ?? array() ) ),
-					$this->catalog->installed_slugs()
+					$installed
 				)
 			)
 		);
 
-		$vars['newAddon'] = $this->is_new( get_current_user_id() )
-			? self::LATEST['title']
-			: '';
+		$vars['newAddon'] = $is_new ? self::LATEST['title'] : '';
+
+		if ( $is_new && ! in_array( self::LATEST['slug'], $installed, true ) ) {
+			$vars['notices']   = (array) ( $vars['notices'] ?? array() );
+			$vars['notices'][] = $this->notice();
+		}
 
 		return $vars;
+	}
+
+	/**
+	 * The notice announcing the newest add-on.
+	 *
+	 * Its id names the add-on, so dismissing it never hides the next
+	 * add-on's notice.
+	 *
+	 * @since 3.4.5
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function notice(): array {
+		return array(
+			'id'          => 'new-addon-' . self::LATEST['id'],
+			'tone'        => 'info',
+			'dismissible' => true,
+			'title'       => sprintf(
+				/* translators: %s: Add-on name. */
+				__( 'New add-on: %s', 'loggedin' ),
+				self::LATEST['title']
+			),
+			'text'        => __( 'Keep a log of every sign-in, sign-out and forced logout, with the device, IP address and why each session ended. Free on WordPress.org.', 'loggedin' ),
+			'actions'     => array(
+				array(
+					'label'   => __( 'See add-ons', 'loggedin' ),
+					'href'    => esc_url_raw(
+						add_query_arg(
+							array(
+								'page' => Plugin::SLUG,
+								'tab'  => 'addons',
+							),
+							admin_url( 'users.php' )
+						)
+					),
+					'primary' => true,
+				),
+			),
+		);
 	}
 
 	/**
