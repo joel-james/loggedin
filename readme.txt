@@ -226,11 +226,11 @@ Yes. `wp loggedin sessions` lists, counts and ends a user's sessions, and `wp lo
 == Changelog ==
 
 = 3.4.5 =
+* New: A notice on Loggedin's screen announces Login History, the free add-on. Dismiss it, and it stays hidden for you.
 * New: Add-ons in the sidebar, and the newest add-on's card, say "New". The sidebar badge shows to users who can install plugins.
 * New: Each add-on card says Premium or Free, in purple or green.
-* New: A notice on Loggedin's screen announces Login History, the free add-on. Dismiss it, and it stays hidden for you.
 * New: A line on the Sessions page points to Login History until it's installed.
-* Fix: **Refresh list** on the Add-ons page shows that it's working: the icon turns, it says "Refreshing…" and the cards dim until the list is back.
+* Fix: Refresh list on the Add-ons page shows that it's working: the icon turns, it says "Refreshing…" and the cards dim until the list is back.
 * Dev: Notices in the `notices` script var can set `dismissible`; new route `POST /loggedin/v1/notices/{id}/dismiss` remembers it per user.
 * Dev: The add-on list routes return `is_new` on each row. New JS filter `loggedin.sessions.login_history.cross_sell`, and `newAddon` in the admin script vars. `activeAddons` also lists installed WordPress.org add-ons.
 
@@ -345,6 +345,9 @@ Yes. `wp loggedin sessions` lists, counts and ends a user's sessions, and `wp lo
 For the full release history, see the [changelog](https://docs.foxelabs.com/software/loggedin/changelog).
 
 == Upgrade Notice ==
+
+= 3.4.5 =
+Announces Login History, the free add-on, marks each add-on as Premium or Free, and shows when Refresh list is working.
 
 = 3.4.4 =
 Fixes a site-wide limit of one session when a custom `loggedin_session_limit` snippet returns nothing, and says on the Add-ons page when the paid add-ons couldn't be loaded.
