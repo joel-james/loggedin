@@ -353,7 +353,9 @@ export function AddonsPage( { navigate, hrefFor } ) {
 						aria-disabled={ isRefreshing }
 						onClick={ () => ! isRefreshing && refresh() }
 					>
-						{ __( 'Refresh list', 'loggedin' ) }
+						{ isRefreshing
+							? __( 'Refreshing…', 'loggedin' )
+							: __( 'Refresh list', 'loggedin' ) }
 					</Button>
 				}
 			/>
@@ -390,7 +392,12 @@ export function AddonsPage( { navigate, hrefFor } ) {
 				</Notice>
 			) }
 			{ ! isLoading && items.length > 0 && (
-				<div className="loggedin-addons">
+				<div
+					className={ `loggedin-addons${
+						isRefreshing ? ' loggedin-addons--refreshing' : ''
+					}` }
+					aria-busy={ isRefreshing }
+				>
 					{ items.map( ( item ) => {
 						const { status, action } =
 							item.source === 'wordpress.org'

@@ -1142,9 +1142,32 @@ html {
 	}
 }
 
+/*
+ * A busy button draws no stripes when it has no background (tertiary),
+ * so a refresh icon in a busy button turns instead.
+ */
+.loggedin-admin .components-button.is-busy .loggedin-icon--refresh {
+	animation: loggedin-spin 0.9s linear infinite;
+}
+
+@keyframes loggedin-spin {
+
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+/* Cards stay readable but can't be used while the list reloads. */
+.loggedin-addons--refreshing {
+	opacity: 0.6;
+	pointer-events: none;
+	transition: opacity 0.15s ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
-	.loggedin-skeleton {
+	.loggedin-skeleton,
+	.loggedin-admin .components-button.is-busy .loggedin-icon--refresh {
 		animation: none;
 	}
 }
