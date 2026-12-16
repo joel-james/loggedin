@@ -176,6 +176,35 @@ final class Catalog {
 	}
 
 	/**
+	 * Slugs of the add-ons on this site.
+	 *
+	 * A WordPress.org add-on counts once its files are there, active or
+	 * not. An add-on sold through Freemius counts once it registers with
+	 * Loggedin, which it does while active. Nothing is fetched.
+	 *
+	 * @since 3.4.5
+	 *
+	 * @return array<int, string>
+	 */
+	public function installed_slugs(): array {
+		$slugs = array();
+
+		foreach ( self::WPORG_ADDONS as $addon ) {
+			if ( file_exists( WP_PLUGIN_DIR . '/' . $addon['file'] ) ) {
+				$slugs[] = $addon['slug'];
+			}
+		}
+
+		foreach ( $this->addons->get_registered_addons() as $args ) {
+			if ( is_array( $args ) && ! empty( $args['slug'] ) ) {
+				$slugs[] = (string) $args['slug'];
+			}
+		}
+
+		return array_values( array_unique( $slugs ) );
+	}
+
+	/**
 	 * Return the shaped row for a single addon id.
 	 *
 	 * Used by the activate / deactivate handlers so the response can

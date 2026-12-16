@@ -65,6 +65,26 @@ export function SessionsPage( { boot, navigate, hrefFor } ) {
 		)
 	);
 
+	/*
+	 * One line pointing at Login History, the free add-on that records
+	 * each sign-in and forced sign-out. Hidden once it is installed.
+	 */
+	const historyHint = applyFilters(
+		'loggedin.sessions.login_history.cross_sell',
+		boot.activeAddons.includes( 'loggedin-login-history' ) ? null : (
+			<AddonHint
+				href={ hrefFor( 'addons' ) }
+				linkText={ __( 'Login History (free)', 'loggedin' ) }
+				onOpen={ () => navigate( 'addons' ) }
+			>
+				{ __(
+					'Want a record of every sign-in and forced sign-out?',
+					'loggedin'
+				) }
+			</AddonHint>
+		)
+	);
+
 	const signOut = async ( event ) => {
 		event.preventDefault();
 
@@ -170,6 +190,7 @@ export function SessionsPage( { boot, navigate, hrefFor } ) {
 					/>
 				</form>
 				{ hint }
+				{ historyHint }
 			</Card>
 			<Card
 				title={ __( 'Sign out all users', 'loggedin' ) }

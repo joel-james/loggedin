@@ -21,6 +21,7 @@ namespace FoxeLabs\Loggedin;
 
 use FoxeLabs\Loggedin\Addons\Addons;
 use FoxeLabs\Loggedin\Addons\Catalog;
+use FoxeLabs\Loggedin\Addons\NewAddon;
 use FoxeLabs\Loggedin\Addons\OutdatedAddons;
 use FoxeLabs\Loggedin\Admin\Admin;
 use FoxeLabs\Loggedin\Admin\Assets;
@@ -297,6 +298,7 @@ final class Plugin {
 			$this->assets()->register();
 			$this->exempt_admins_notice()->register();
 			$this->outdated_addons()->register();
+			$this->new_addon()->register();
 		}
 
 		// Each endpoint only adds a `rest_api_init` callback here.
@@ -597,6 +599,22 @@ final class Plugin {
 	}
 
 	/**
+	 * The "New" badge on the Add-ons page.
+	 *
+	 * @since 3.4.5
+	 *
+	 * @return NewAddon
+	 */
+	public function new_addon(): NewAddon {
+		return $this->service(
+			NewAddon::class,
+			function () {
+				return new NewAddon( $this->catalog() );
+			}
+		);
+	}
+
+	/**
 	 * `/loggedin/v1/settings`.
 	 *
 	 * @since 3.4.0
@@ -639,7 +657,7 @@ final class Plugin {
 		return $this->service(
 			AddonsEndpoint::class,
 			function () {
-				return new AddonsEndpoint( $this->addons(), $this->catalog() );
+				return new AddonsEndpoint( $this->addons(), $this->catalog(), $this->new_addon() );
 			}
 		);
 	}
