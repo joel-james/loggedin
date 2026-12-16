@@ -27,6 +27,7 @@ namespace FoxeLabs\Loggedin\Rest;
 
 use FoxeLabs\Loggedin\Addons\Addons;
 use FoxeLabs\Loggedin\Addons\Catalog;
+use FoxeLabs\Loggedin\Addons\NewAddon;
 use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -60,22 +61,35 @@ final class AddonsEndpoint extends Endpoint {
 	private Catalog $catalog;
 
 	/**
+	 * The "New" badge on the Add-ons page.
+	 *
+	 * @since 3.4.5
+	 *
+	 * @var NewAddon
+	 */
+	private NewAddon $new_addon;
+
+	/**
 	 * Set up the dependencies.
 	 *
 	 * @since 3.4.0
+	 * @since 3.4.5 Takes the New badge.
 	 *
-	 * @param Addons  $addons  Add-ons registry.
-	 * @param Catalog $catalog Add-ons catalogue.
+	 * @param Addons   $addons    Add-ons registry.
+	 * @param Catalog  $catalog   Add-ons catalogue.
+	 * @param NewAddon $new_addon The New badge on the Add-ons page.
 	 */
-	public function __construct( Addons $addons, Catalog $catalog ) {
-		$this->addons  = $addons;
-		$this->catalog = $catalog;
+	public function __construct( Addons $addons, Catalog $catalog, NewAddon $new_addon ) {
+		$this->addons    = $addons;
+		$this->catalog   = $catalog;
+		$this->new_addon = $new_addon;
 	}
 
 	/**
-	 * Register the four addons routes.
+	 * Register the addons routes.
 	 *
 	 * @since 3.0.0
+	 * @since 3.4.5 Adds `POST /addons/seen`.
 	 *
 	 * @return void
 	 */
@@ -99,6 +113,18 @@ final class AddonsEndpoint extends Endpoint {
 				array(
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( $this, 'refresh' ),
+					'permission_callback' => array( $this, 'permission_check' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			$this->namespace,
+			'/addons/seen',
+			array(
+				array(
+					'methods'             => WP_REST_Server::CREATABLE,
+					'callback'            => array( $this, 'mark_seen' ),
 					'permission_callback' => array( $this, 'permission_check' ),
 				),
 			)
@@ -145,6 +171,26 @@ final class AddonsEndpoint extends Endpoint {
 		unset( $request );
 
 		return $this->list_response( false );
+	}
+
+	/**
+	 * POST /addons/seen — the current user opened the Add-ons page.
+	 *
+	 * Clears the page's "New" badge for that user, until a release adds
+	 * another add-on.
+	 *
+	 * @since 3.4.5
+	 *
+	 * @param WP_REST_Request $request Unused.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public function mark_seen( WP_REST_Request $request ): WP_REST_Response {
+		unset( $request );
+
+		$this->new_addon->mark_seen( get_current_user_id() );
+
+		return new WP_REST_Response( array( 'seen' => true ), 200 );
 	}
 
 	/**

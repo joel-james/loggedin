@@ -225,6 +225,11 @@ Yes. `wp loggedin sessions` lists, counts and ends a user's sessions, and `wp lo
 
 == Changelog ==
 
+= 3.4.5 =
+* New: Add-ons in the sidebar shows "New" when an update brings a new add-on, until you open the page. Shown once per user, to users who can install plugins.
+* New: A line on the Sessions page points to Login History, the free add-on, until it's installed.
+* Dev: New route `POST /loggedin/v1/addons/seen`, JS filter `loggedin.sessions.login_history.cross_sell`, and `newAddon` in the admin script vars. `activeAddons` also lists installed WordPress.org add-ons.
+
 = 3.4.4 =
 * Fix: A `loggedin_session_limit` callback that returns nothing, or anything else that isn't a number, no longer limits every user to one session. The value is ignored and the limit before it applies.
 * Fix: The Add-ons page says when the paid add-ons couldn't be loaded, instead of showing only Login History.
